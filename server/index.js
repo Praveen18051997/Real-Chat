@@ -1,0 +1,64 @@
+import express from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
+import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+
+import authRoutes from './routes/auth.js';
+import conversationRoutes from './routes/conversations.js';
+import messageRoutes from './routes/messages.js';
+import uploadRoutes from './routes/upload.js';
+import searchRoutes from './routes/search.js';
+import { setupSocketHandlers } from './socket/handlers.js';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const server = http.createServer(app);
+
+const PORT = process.env.PORT || 5000;
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
+// Setup Socket.IO with CORS
+const io = new Server(server, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST', 'PATCH', 'DELETE']
+  },
+  pingTimeout: 30000,
+  pingInterval: 10000
+});
+
+// Middleware
+app.use(cors({ origin: '*' }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Static files for uploads
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Health check (unauthenticated)
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// REST Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api', messageRoutes);
+app.use('/api/upload', uploadRoutes);
+app.use('/api/search', searchRoutes);
+
+// Initialize WebSocket handlers
+setupSocketHandlers(io);
+
+// Start server
+server.listen(PORT, () => {
+  console.log(`🚀 Chat Server running on http://localhost:${PORT}`);
+  console.log(`🔌 WebSocket server active`);
+});

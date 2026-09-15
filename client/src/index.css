@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #root {
+    min-height: 100%;
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body {
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Disable native browser password reveal icon on Windows / Edge / Chrome / Safari */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  input::-webkit-credentials-auto-fill-button {
+    visibility: hidden;
+    position: absolute;
+    right: 0;
+  }
+}
+
+/* Custom modern sleek arctic teal scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(13, 148, 136, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 148, 136, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(45, 212, 191, 0.25);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 212, 191, 0.55);
+}
+
+/* Glassmorphism helpers */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .glass {
+  background: rgba(9, 19, 29, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Floating Bento Island elevation */
+.glass-island {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dark .glass-island {
+  background: rgba(15, 29, 44, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Explicit theme classes to guarantee rock-solid styling */
+.command-deck {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(226, 237, 243, 0.8);
+}
+.dark .command-deck {
+  background-color: #09131D !important;
+  border-color: #1B324B !important;
+}
+
+.radar-pill {
+  background-color: rgba(244, 248, 251, 0.85);
+  border-color: rgba(226, 237, 243, 0.7);
+}
+.dark .radar-pill {
+  background-color: #142436 !important;
+  border-color: #1B324B !important;
+}
+
+.nav-switcher {
+  background-color: rgba(237, 243, 247, 0.9);
+  border-color: rgba(226, 237, 243, 0.6);
+}
+.dark .nav-switcher {
+  background-color: #142436 !important;
+  border-color: #1B324B !important;
+}
+
+.incoming-bubble {
+  background-color: #ffffff;
+  color: #0F2438;
+  border-color: rgba(226, 237, 243, 0.9);
+}
+.dark .incoming-bubble {
+  background-color: #142436 !important;
+  color: #F1F7FB !important;
+  border-color: #1B324B !important;
+}
+
+.outgoing-bubble {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 40%, #0e7090 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -2px rgba(13, 148, 136, 0.35);
+}
+
+.outgoing-time-pill {
+  background-color: rgba(0, 0, 0, 0.18);
+  color: #f0fdfa !important;
+}
+
+/* Global Unified Nordic Teal & Ocean Deep Gradient System */
+.nordic-gradient {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 40%, #0e7090 100%) !important;
+}
+
+.nordic-gradient-h {
+  background: linear-gradient(90deg, #0d9488 0%, #0f766e 45%, #0e7090 100%) !important;
+}
+
+.nordic-gradient-btn {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 45%, #0e7090 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px -2px rgba(13, 148, 136, 0.45);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nordic-gradient-btn:hover {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 45%, #0f766e 100%) !important;
+  box-shadow: 0 8px 24px -2px rgba(13, 148, 136, 0.6);
+}
+
+.nordic-text-gradient {
+  background: linear-gradient(90deg, #0f766e 0%, #0d9488 50%, #0e7090 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .nordic-text-gradient {
+  background: linear-gradient(90deg, #5eead4 0%, #2dd4bf 50%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.input-dock {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(226, 237, 243, 0.9);
+}
+.dark .input-dock {
+  background-color: #0F1D2C !important;
+  border-color: #1B324B !important;
+}
+
+.input-box {
+  background-color: #F4F8FB;
+  border-color: rgba(226, 237, 243, 0.7);
+}
+.dark .input-box {
+  background-color: #142436 !important;
+  border-color: #1B324B !important;
+}
+
+/* Bento Studio Ambient Glow Mesh */
+.bento-bg-mesh {
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.07) 0px, transparent 40%),
+    radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.06) 0px, transparent 50%);
+}
+
+.dark .bento-bg-mesh {
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.16) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.10) 0px, transparent 40%),
+    radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.12) 0px, transparent 50%);
+}
+
+/* Typing bubble bounce delays */
+.typing-dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+/* Aurora Backdrop Animation */
+@keyframes auroraMove {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -40px) scale(1.08);
+  }
+  66% {
+    transform: translate(-25px, 20px) scale(0.95);
+  }
+}
+
+.animate-aurora-1 {
+  animation: auroraMove 18s ease-in-out infinite alternate;
+}
+
+.animate-aurora-2 {
+  animation: auroraMove 24s ease-in-out infinite alternate-reverse;
+}
+
+.animate-aurora-3 {
+  animation: auroraMove 20s ease-in-out infinite alternate;
+}
+
+/* Input Autofill Flash Glow */
+@keyframes inputGlowPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7);
+    border-color: rgba(20, 184, 166, 0.9);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.35);
+    border-color: rgba(20, 184, 166, 1);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+  }
+}
+
+.input-autofill-glow {
+  animation: inputGlowPulse 1.8s ease-out;
+  border-color: rgba(20, 184, 166, 0.9) !important;
+}
+
+
