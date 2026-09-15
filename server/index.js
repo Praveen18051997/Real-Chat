@@ -40,7 +40,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Static files for uploads
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+const uploadDir = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME ? '/tmp' : path.join(__dirname, 'uploads');
+app.use('/uploads', express.static(uploadDir));
 
 // Health check (unauthenticated)
 app.get('/api/health', (req, res) => {
@@ -58,7 +59,11 @@ app.use('/api/search', searchRoutes);
 setupSocketHandlers(io);
 
 // Start server
-server.listen(PORT, () => {
-  console.log(`🚀 Chat Server running on http://localhost:${PORT}`);
-  console.log(`🔌 WebSocket server active`);
-});
+if (!process.env.VERCEL) {
+  server.listen(PORT, () => {
+    console.log(`🚀 Chat Server running on http://localhost:${PORT}`);
+    console.log(`🔌 WebSocket server active`);
+  });
+}
+
+export default app;
