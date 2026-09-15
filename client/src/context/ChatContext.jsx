@@ -67,10 +67,12 @@ export const ChatProvider = ({ children }) => {
   };
 
   // Fetch messages for a conversation
-  const fetchMessages = useCallback(async (conversationId, before = null) => {
+  const fetchMessages = useCallback(async (conversationId, before = null, silent = false) => {
     if (!conversationId) return;
     try {
-      setLoadingMessages(true);
+      if (!silent) {
+        setLoadingMessages(true);
+      }
       const res = await axios.get(`/api/conversations/${conversationId}/messages`, {
         params: { limit: 25, before }
       });
@@ -102,15 +104,19 @@ export const ChatProvider = ({ children }) => {
     } catch (err) {
       console.error('Failed to load messages:', err);
     } finally {
-      setLoadingMessages(false);
+      if (!silent) {
+        setLoadingMessages(false);
+      }
     }
   }, []);
 
   // Fetch all conversations
-  const fetchConversations = useCallback(async () => {
+  const fetchConversations = useCallback(async (silent = false) => {
     if (!user) return;
     try {
-      setLoadingConversations(true);
+      if (!silent) {
+        setLoadingConversations(true);
+      }
       const token = localStorage.getItem('chat_token');
       const headers = {};
       if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -131,7 +137,7 @@ export const ChatProvider = ({ children }) => {
           if (isDesktop || wasMobileChatOpen) {
             setActiveConversationId(savedConvId);
             setIsMobileChatOpenState(wasMobileChatOpen);
-            fetchMessages(savedConvId);
+            fetchMessages(savedConvId, null, true);
           } else {
             // User was on the main chats page on mobile, stay on the main list
             setActiveConversationId(null);
@@ -156,7 +162,9 @@ export const ChatProvider = ({ children }) => {
         console.error('Failed to load conversations:', err);
       }
     } finally {
-      setLoadingConversations(false);
+      if (!silent) {
+        setLoadingConversations(false);
+      }
     }
   }, [user, fetchMessages]);
 
@@ -780,9 +788,9 @@ export const ChatProvider = ({ children }) => {
     if (connectionState === 'connected' || !user) return;
 
     const pollInterval = setInterval(() => {
-      fetchConversations();
+      fetchConversations(true);
       if (activeConversationId) {
-        fetchMessages(activeConversationId);
+        fetchMessages(activeConversationId, null, true);
       }
     }, 5000);
 

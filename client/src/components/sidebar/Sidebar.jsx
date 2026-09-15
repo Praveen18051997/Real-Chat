@@ -162,7 +162,7 @@ export const Sidebar = ({
 
       {/* Conversations List */}
       <div className="flex-1 overflow-y-auto px-2.5 py-1 space-y-1">
-        {loadingConversations ? (
+        {loadingConversations && conversations.length === 0 ? (
           <>
             <ConversationSkeleton />
             <ConversationSkeleton />
