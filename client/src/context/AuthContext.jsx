@@ -276,6 +276,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       localStorage.removeItem('etalk_active_conversation_id');
+      sessionStorage.removeItem('etalk_connection_banner_notified');
       const res = await axios.post('/api/auth/login', { email, password });
       sessionStorage.setItem('chat_session_active', 'true');
       if (res.data.token) {
@@ -384,6 +385,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     setToken(null);
     sessionStorage.removeItem('chat_session_active');
+    sessionStorage.removeItem('etalk_connection_banner_notified');
     localStorage.removeItem('chat_user');
     localStorage.removeItem('chat_token');
     localStorage.removeItem('etalk_active_conversation_id');

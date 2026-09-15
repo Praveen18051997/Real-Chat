@@ -78,9 +78,15 @@ export const SocketProvider = ({ children }) => {
     socketRef.current = newSocket;
     setSocket(newSocket);
 
+    let connectTimestamp = 0;
+    let quickDisconnectCount = 0;
+
     newSocket.on('connect', () => {
-      setConnectionState('connected');
-      clearCountdown();
+      connectTimestamp = Date.now();
+      if (quickDisconnectCount < 2) {
+        setConnectionState('connected');
+        clearCountdown();
+      }
 
       // Measure initial latency
       const start = Date.now();
@@ -90,6 +96,22 @@ export const SocketProvider = ({ children }) => {
     });
 
     newSocket.on('disconnect', (reason) => {
+      const aliveTime = Date.now() - connectTimestamp;
+      if (aliveTime < 4000 && connectTimestamp > 0) {
+        quickDisconnectCount += 1;
+      } else {
+        quickDisconnectCount = 0;
+      }
+
+      // If connection drops immediately (e.g. serverless function instance recycled / Session ID unknown)
+      if (quickDisconnectCount >= 2) {
+        console.warn('Persistent WebSocket connection unavailable (serverless environment). Halting socket loop; operating in REST sync mode.');
+        newSocket.disconnect();
+        setConnectionState('offline');
+        clearCountdown();
+        return;
+      }
+
       if (reason === 'io client disconnect') {
         setConnectionState('offline');
       } else {
