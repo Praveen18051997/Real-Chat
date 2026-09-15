@@ -50,7 +50,7 @@ const SEED_DEMO_USERS = [
     role: 'admin',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
     bio: 'E-Talk System Administrator ⚡',
-    status: 'online'
+    status: 'offline'
   },
   {
     id: 'user-1',
@@ -59,7 +59,7 @@ const SEED_DEMO_USERS = [
     role: 'Product Designer',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
     bio: 'Product Designer & Creative Lead 🎨',
-    status: 'online'
+    status: 'offline'
   },
   {
     id: 'user-2',
@@ -68,7 +68,7 @@ const SEED_DEMO_USERS = [
     role: 'Senior Core Systems Engineer',
     avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
     bio: 'Senior Core Systems Engineer ⚛️',
-    status: 'online'
+    status: 'offline'
   },
   {
     id: 'user-3',
@@ -86,7 +86,7 @@ const SEED_DEMO_USERS = [
     role: 'Cloud Architect',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
     bio: 'Cloud Architect & Data Strategist 🛠️',
-    status: 'online'
+    status: 'offline'
   },
   {
     id: 'user-5',
@@ -95,7 +95,7 @@ const SEED_DEMO_USERS = [
     role: 'Strategic Director',
     avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150',
     bio: 'Strategic Director & Policy Lead ⚖️',
-    status: 'online'
+    status: 'offline'
   }
 ];
 

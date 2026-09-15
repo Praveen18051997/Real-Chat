@@ -12,10 +12,13 @@ export const SocketProvider = ({ children }) => {
     window.location.hostname.includes('vercel.app') &&
     !import.meta.env.VITE_SOCKET_URL;
 
+  const userId = user?.id;
+
   const [socket, setSocket] = useState(null);
   const [connectionState, setConnectionState] = useState(() => (isVercelServerless ? 'connected' : 'offline'));
   const [reconnectCountdown, setReconnectCountdown] = useState(0);
-  const [onlineUsers, setOnlineUsers] = useState(() => new Set(['user-admin', 'user-1', 'user-2', 'user-4', 'user-5']));
+  // Only the currently authenticated logged-in user is online by default
+  const [onlineUsers, setOnlineUsers] = useState(() => (userId ? new Set([userId]) : new Set()));
   const [typingMap, setTypingMap] = useState({}); // { [convId]: Set of userNames }
   const [latency, setLatency] = useState(null);
 
@@ -46,8 +49,6 @@ export const SocketProvider = ({ children }) => {
     }, 1000);
   };
 
-  const userId = user?.id;
-
   const connectSocket = useCallback(() => {
     if (!userId) return null;
 
@@ -57,10 +58,10 @@ export const SocketProvider = ({ children }) => {
 
     // On Vercel serverless without an external WebSocket server (e.g. Render/Railway),
     // persistent WebSockets are not supported by serverless lambdas.
-    // Operating directly in REST mode eliminates all 400 Bad Request and failed WebSocket errors.
+    // In this mode, only the logged-in user is online.
     if (isVercelServerless) {
       setConnectionState('connected');
-      setOnlineUsers(new Set(['user-admin', 'user-1', 'user-2', 'user-4', 'user-5']));
+      setOnlineUsers(new Set([userId]));
       return null;
     }
 
@@ -152,7 +153,7 @@ export const SocketProvider = ({ children }) => {
 
     // Handle presence updates
     newSocket.on('users:online', (userIds) => {
-      setOnlineUsers(new Set(userIds));
+      setOnlineUsers(new Set(userId ? [...userIds, userId] : userIds));
     });
 
     newSocket.on('user:presence', ({ userId: presenceUserId, status }) => {
@@ -161,7 +162,10 @@ export const SocketProvider = ({ children }) => {
         if (status === 'online') {
           next.add(presenceUserId);
         } else {
-          next.delete(presenceUserId);
+          // Never mark currently logged in user as offline in their own session
+          if (presenceUserId !== userId) {
+            next.delete(presenceUserId);
+          }
         }
         return next;
       });
@@ -184,11 +188,12 @@ export const SocketProvider = ({ children }) => {
     });
 
     return newSocket;
-  }, [userId, token]);
+  }, [userId, token, isVercelServerless]);
 
   // Connect on login, disconnect on logout
   useEffect(() => {
     if (userId) {
+      setOnlineUsers(new Set([userId]));
       const sock = connectSocket();
       return () => {
         clearCountdown();

@@ -12,7 +12,7 @@ class Database {
         avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
         bio: 'E-Talk System Administrator ⚡',
         role: 'admin',
-        status: 'online',
+        status: 'offline',
         lastSeen: new Date().toISOString()
       },
       {
@@ -23,7 +23,7 @@ class Database {
         password: 'password123',
         avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
         bio: 'Product Designer & Creative Lead 🎨',
-        status: 'online',
+        status: 'offline',
         lastSeen: new Date().toISOString()
       },
       {
@@ -34,7 +34,7 @@ class Database {
         password: 'password123',
         avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
         bio: 'Senior Core Systems Engineer ⚛️',
-        status: 'online',
+        status: 'offline',
         lastSeen: new Date().toISOString()
       },
       {
@@ -56,7 +56,7 @@ class Database {
         password: 'password123',
         avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
         bio: 'Cloud Architect & Data Strategist 🛠️',
-        status: 'online',
+        status: 'offline',
         lastSeen: new Date().toISOString()
       },
       {
