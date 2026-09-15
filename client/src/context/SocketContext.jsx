@@ -41,8 +41,10 @@ export const SocketProvider = ({ children }) => {
     }, 1000);
   };
 
+  const userId = user?.id;
+
   const connectSocket = useCallback(() => {
-    if (!user) return;
+    if (!userId) return null;
 
     if (socketRef.current) {
       socketRef.current.disconnect();
@@ -59,15 +61,15 @@ export const SocketProvider = ({ children }) => {
     const newSocket = io(socketUrl, {
       auth: {
         token: token,
-        userId: user.id
+        userId: userId
       },
       query: {
-        userId: user.id
+        userId: userId
       },
       reconnection: true,
-      reconnectionAttempts: 20,
-      reconnectionDelay: 1500,
-      reconnectionDelayMax: 5000,
+      reconnectionAttempts: 10,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 6000,
       timeout: 10000,
       transports: ['polling', 'websocket'],
       upgrade: true
@@ -111,25 +113,30 @@ export const SocketProvider = ({ children }) => {
       clearCountdown();
     });
 
+    newSocket.on('reconnect_failed', () => {
+      setConnectionState('offline');
+      clearCountdown();
+    });
+
     // Handle presence updates
     newSocket.on('users:online', (userIds) => {
       setOnlineUsers(new Set(userIds));
     });
 
-    newSocket.on('user:presence', ({ userId, status }) => {
+    newSocket.on('user:presence', ({ userId: presenceUserId, status }) => {
       setOnlineUsers((prev) => {
         const next = new Set(prev);
         if (status === 'online') {
-          next.add(userId);
+          next.add(presenceUserId);
         } else {
-          next.delete(userId);
+          next.delete(presenceUserId);
         }
         return next;
       });
     });
 
     // Handle typing status
-    newSocket.on('typing:status', ({ conversationId, userId, userName, isTyping }) => {
+    newSocket.on('typing:status', ({ conversationId, userId: typingUserId, userName, isTyping }) => {
       setTypingMap((prev) => {
         const currentSet = new Set(prev[conversationId] || []);
         if (isTyping) {
@@ -145,11 +152,11 @@ export const SocketProvider = ({ children }) => {
     });
 
     return newSocket;
-  }, [user, token]);
+  }, [userId, token]);
 
   // Connect on login, disconnect on logout
   useEffect(() => {
-    if (user) {
+    if (userId) {
       const sock = connectSocket();
       return () => {
         clearCountdown();
@@ -163,7 +170,7 @@ export const SocketProvider = ({ children }) => {
       setOnlineUsers(new Set());
       setTypingMap({});
     }
-  }, [user, token, connectSocket]);
+  }, [userId, token, connectSocket]);
 
   // Manual reconnect trigger
   const reconnectNow = () => {

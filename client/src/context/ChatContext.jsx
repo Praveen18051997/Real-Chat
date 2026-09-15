@@ -775,6 +775,20 @@ export const ChatProvider = ({ children }) => {
     };
   }, [socket, user, activeConversationId, handleMessageUpdated, handleMessageDeleted, handleMessageReactionUpdated, addToast, selectConversation]);
 
+  // REST polling fallback when real-time WebSocket is disconnected (e.g. serverless environments)
+  useEffect(() => {
+    if (connectionState === 'connected' || !user) return;
+
+    const pollInterval = setInterval(() => {
+      fetchConversations();
+      if (activeConversationId) {
+        fetchMessages(activeConversationId);
+      }
+    }, 5000);
+
+    return () => clearInterval(pollInterval);
+  }, [connectionState, user, activeConversationId, fetchConversations, fetchMessages]);
+
   // Currently active conversation object
   const activeConversation = conversations.find((c) => c.id === activeConversationId) || null;
   const currentMessages = messagesByConv[activeConversationId] || [];

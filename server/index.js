@@ -39,6 +39,11 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Socket.IO HTTP polling handler for serverless environments (Vercel)
+app.all('/socket.io*', (req, res) => {
+  io.engine.handleRequest(req, res);
+});
+
 // Static files for uploads
 const uploadDir = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME ? '/tmp' : path.join(__dirname, 'uploads');
 app.use('/uploads', express.static(uploadDir));
