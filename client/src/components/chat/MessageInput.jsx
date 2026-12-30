@@ -25,11 +25,12 @@ const EMOJI_LIST = [
   '🔥', '✨', '🎉', '🚀', '💯', '❤️', '🧡', '💛', '💚', '💙'
 ];
 
-export const MessageInput = () => {
+export const MessageInput = ({ draftText = null, onDraftConsumed = null }) => {
   const { activeConversation, sendMessage, replyingTo, setReplyingTo, addToast } = useChat();
   const { startTyping, stopTyping } = useSocket();
 
   const [content, setContent] = useState('');
+  const [aiThinking, setAiThinking] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -188,6 +189,19 @@ export const MessageInput = () => {
     }
   }, [activeConversation?.id]);
 
+  // Populate composer when an AI smart-reply chip is inserted
+  useEffect(() => {
+    if (typeof draftText === 'string' && draftText.length > 0) {
+      setContent(draftText);
+      if (onDraftConsumed) onDraftConsumed();
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.style.height = 'auto';
+        textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
+      }
+    }
+  }, [draftText, onDraftConsumed]);
+
   // Adjust textarea height dynamically
   const handleInputChange = (e) => {
     setContent(e.target.value);
@@ -279,6 +293,7 @@ export const MessageInput = () => {
       stopTyping(activeConversation.id);
     }
 
+    const trimmed = content.trim();
     const messageType = attachments.length > 0
       ? attachments[0].isImage || attachments[0].type?.startsWith('image/')
         ? 'image'
@@ -286,10 +301,32 @@ export const MessageInput = () => {
       : 'text';
 
     sendMessage({
-      content: content.trim(),
+      content: trimmed,
       type: messageType,
       attachments
     });
+
+    // Trigger E-Talk AI tool-calling assistant when message starts with @ai
+    if (activeConversation && /^@ai\b/i.test(trimmed)) {
+      const aiPrompt = trimmed.replace(/^@ai\b/i, '').trim();
+      if (aiPrompt && !aiThinking) {
+        setAiThinking(true);
+        axios
+          .post('/api/ai/ask', {
+            conversationId: activeConversation.id,
+            prompt: aiPrompt,
+            postToChat: true
+          })
+          .catch((err) => {
+            addToast({
+              type: 'error',
+              title: 'E-Talk AI unavailable',
+              description: err.response?.data?.error || err.message
+            });
+          })
+          .finally(() => setAiThinking(false));
+      }
+    }
 
     setContent('');
     setAttachments([]);
@@ -482,7 +519,7 @@ export const MessageInput = () => {
               value={content}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Type a message… (Shift+Enter for newline)"
+              placeholder="Type a message or @ai <question>… (Shift+Enter for newline)"
               className="flex-1 bg-transparent border-0 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 focus:ring-0 focus:outline-none resize-none py-2 px-1 max-h-32"
             />
 

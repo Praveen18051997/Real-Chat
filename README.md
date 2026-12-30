@@ -98,6 +98,30 @@ You can log in with standard credentials or use the **1-Click Demo Quick Sign-in
 - Countdown timer for reconnection attempts.
 - "Retry Now" button for instant manual reconnection.
 
+### 12. AI Assistant (LLM Tool Calling, Context Engineering & Evaluations)
+E-Talk embeds a provider-agnostic LLM assistant (**Gemini**, **Groq**, or **OpenAI** via native `fetch`) inside every conversation—accessible via the **AI** drawer in the chat header or by typing `@ai <question>` directly in the message input.
+
+- **ReAct Tool-Calling Loop (`server/ai/assistant.js`, `server/ai/tools.js`)**: Bounded multi-step tool loop (`MAX_TOOL_STEPS = 4`) executing conversation-scoped tools with authorization checks:
+  - `search_messages` — keyword/attachment search inside the active thread
+  - `get_conversation_stats` — participants, message counts, unread count, attachments, and top reactions
+  - `get_recent_messages` — bounded recent history with IDs and timestamps
+  - `list_action_items` — extracts candidate tasks/commitments with owner & message ID citations
+- **Context Engineering (`server/ai/context.js`)**: Token-budgeted sliding window (`buildContextWindow`) that packs newest messages first with compact sender/timestamp/ID/attachment tags, tracks truncation metrics, and cites source message IDs.
+- **Structured Outputs & Repair Retry**: Thread summarization (`/api/ai/summarize`) and smart replies (`/api/ai/suggest-replies`) enforce strict JSON schemas with automatic validation and one repair retry on malformed output.
+- **Safety Guardrails**: Prompt-injection risk detection flags instruction-override patterns and treats quoted chat messages as untrusted data.
+- **Optional SSE Streaming**: `POST /api/ai/ask?stream=true` streams live tool-call traces and final output over Server-Sent Events; posted AI replies broadcast in real time via Socket.IO with tool-trace badges.
+- **Automated Evaluation Harness (`server/eval/eval_ai.js`)**:
+  - `cd server && npm run eval:ai:offline` — deterministic tests for context-budget enforcement, injection guardrails, tool authorization isolation, JSON repair retry, and ReAct loop mechanics (no API key required).
+  - `cd server && npm run eval:ai` — live evaluation of tool-routing accuracy, grounding, latency, and structured JSON output against your configured LLM provider.
+
+#### AI Setup
+Copy `server/.env.example` to `server/.env` and set **one** API key:
+```bash
+GEMINI_API_KEY=your_key_here   # default model: gemini-3.5-flash-lite
+# or GROQ_API_KEY=...          # default model: llama-3.3-70b-versatile
+# or OPENAI_API_KEY=...        # default model: gpt-4o-mini
+```
+
 ---
 
 ## 🛠️ Architecture & Tech Stack
@@ -106,13 +130,15 @@ You can log in with standard credentials or use the **1-Click Demo Quick Sign-in
 chat-app/
 ├── server/
 │   ├── index.js             # Express + Socket.IO server setup
-│   ├── routes/              # Auth, conversations, messages, upload, search
+│   ├── ai/                  # Provider client, tools, context builder, ReAct orchestrator
+│   ├── eval/                # Evaluation dataset & automated eval harness
+│   ├── routes/              # Auth, conversations, messages, upload, search, ai
 │   ├── socket/              # WebSocket handlers (presence, typing, receipts, reactions)
 │   ├── store/               # In-memory database with pre-seeded users and messages
 │   └── test_e2e.js          # Automated end-to-end integration test suite
 ├── client/
 │   ├── src/
-│   │   ├── components/      # Modular UI components (auth, sidebar, chat, modals, common)
+│   │   ├── components/      # Modular UI components (auth, sidebar, chat incl. AI drawer, modals, common)
 │   │   ├── context/         # Auth, Chat, Socket, and Theme contexts
 │   │   ├── hooks/           # useDebounce, useLocalStorage, useSound
 │   │   ├── utils/           # sound.js (Web Audio API chime), date.js, helpers.js

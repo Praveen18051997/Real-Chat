@@ -6,6 +6,7 @@ import { ChatHeader } from './ChatHeader';
 import { MessageSearch } from './MessageSearch';
 import { MessageList } from './MessageList';
 import { MessageInput } from './MessageInput';
+import { AIAssistantDrawer } from './AIAssistantDrawer';
 import { ImageLightboxModal } from '../modals/ImageLightboxModal';
 import { GroupDetailsModal } from '../modals/GroupDetailsModal';
 import { ETalkLogo } from '../common/ETalkLogo';
@@ -58,6 +59,8 @@ export const ChatArea = ({
 
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [lightboxImg, setLightboxImg] = useState(null);
+  const [isAIOpen, setIsAIOpen] = useState(false);
+  const [aiDraftReply, setAiDraftReply] = useState(null);
 
   // Available teammates to start quick conversation with
   const otherUsers = useMemo(() => {
@@ -243,66 +246,82 @@ export const ChatArea = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white dark:bg-[#0F1D2C] rounded-2xl border border-[#E2EDF3] dark:border-[#1B324B] shadow-bento overflow-hidden transition-colors relative">
-      {/* Header */}
-      <ChatHeader
-        isSearchOpen={isSearchOpen}
-        onToggleSearch={() => {
-          setIsSearchOpen(!isSearchOpen);
-          if (isSearchOpen) setSearchQuery('');
-        }}
-        onOpenDetails={() => setIsDetailsOpen(true)}
-        isInspectorOpen={isInspectorOpen}
-        onToggleInspector={onToggleInspector}
-        wallpaperVariant={wallpaperVariant}
-        onChangeWallpaper={handleWallpaperChange}
-      />
-
-      {/* In-Chat Message Search */}
-      {isSearchOpen && (
-        <MessageSearch
-          searchQuery={searchQuery}
-          onSearchChange={(val) => {
-            setSearchQuery(val);
-            setCurrentMatchIndex(0);
+    <div className="flex-1 flex h-full gap-3 min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-[#0F1D2C] rounded-2xl border border-[#E2EDF3] dark:border-[#1B324B] shadow-bento overflow-hidden transition-colors relative">
+        {/* Header */}
+        <ChatHeader
+          isSearchOpen={isSearchOpen}
+          onToggleSearch={() => {
+            setIsSearchOpen(!isSearchOpen);
+            if (isSearchOpen) setSearchQuery('');
           }}
-          matchCount={searchMatches.length}
-          currentIndex={currentMatchIndex}
-          onPrevMatch={handlePrevMatch}
-          onNextMatch={handleNextMatch}
-          onClose={() => {
-            setIsSearchOpen(false);
-            setSearchQuery('');
-          }}
+          onOpenDetails={() => setIsDetailsOpen(true)}
+          isInspectorOpen={isInspectorOpen}
+          onToggleInspector={onToggleInspector}
+          isAIOpen={isAIOpen}
+          onToggleAI={() => setIsAIOpen((prev) => !prev)}
+          wallpaperVariant={wallpaperVariant}
+          onChangeWallpaper={handleWallpaperChange}
         />
-      )}
 
-      {/* Messages Canvas Stage with Custom Wallpaper */}
-      <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
-        <ChatWallpaper variant={wallpaperVariant} />
-        <MessageList
-          messages={currentMessages}
-          searchHighlightId={highlightedMsgId}
-          onImageClick={(url, name) => setLightboxImg({ url, name })}
+        {/* In-Chat Message Search */}
+        {isSearchOpen && (
+          <MessageSearch
+            searchQuery={searchQuery}
+            onSearchChange={(val) => {
+              setSearchQuery(val);
+              setCurrentMatchIndex(0);
+            }}
+            matchCount={searchMatches.length}
+            currentIndex={currentMatchIndex}
+            onPrevMatch={handlePrevMatch}
+            onNextMatch={handleNextMatch}
+            onClose={() => {
+              setIsSearchOpen(false);
+              setSearchQuery('');
+            }}
+          />
+        )}
+
+        {/* Messages Canvas Stage with Custom Wallpaper */}
+        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+          <ChatWallpaper variant={wallpaperVariant} />
+          <MessageList
+            messages={currentMessages}
+            searchHighlightId={highlightedMsgId}
+            onImageClick={(url, name) => setLightboxImg({ url, name })}
+          />
+        </div>
+
+        {/* Message Input Box */}
+        <MessageInput
+          draftText={aiDraftReply}
+          onDraftConsumed={() => setAiDraftReply(null)}
+        />
+
+        {/* Modals */}
+        <ImageLightboxModal
+          isOpen={!!lightboxImg}
+          src={lightboxImg?.url}
+          alt={lightboxImg?.name}
+          onClose={() => setLightboxImg(null)}
+        />
+
+        <GroupDetailsModal
+          isOpen={isDetailsOpen}
+          conversation={activeConversation}
+          onClose={() => setIsDetailsOpen(false)}
         />
       </div>
 
-      {/* Message Input Box */}
-      <MessageInput />
-
-      {/* Modals */}
-      <ImageLightboxModal
-        isOpen={!!lightboxImg}
-        src={lightboxImg?.url}
-        alt={lightboxImg?.name}
-        onClose={() => setLightboxImg(null)}
-      />
-
-      <GroupDetailsModal
-        isOpen={isDetailsOpen}
-        conversation={activeConversation}
-        onClose={() => setIsDetailsOpen(false)}
-      />
+      {/* AI Assistant Drawer */}
+      {isAIOpen && (
+        <AIAssistantDrawer
+          conversation={activeConversation}
+          onClose={() => setIsAIOpen(false)}
+          onInsertReply={(text) => setAiDraftReply(text)}
+        />
+      )}
     </div>
   );
 };

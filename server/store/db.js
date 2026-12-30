@@ -465,11 +465,25 @@ class Database {
   }
 
   // --- Users ---
+  getAiUser() {
+    return {
+      id: 'user-ai',
+      name: 'E-Talk AI',
+      email: 'ai@etalk.local',
+      avatar: 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=ETalkAI&backgroundColor=0d9488',
+      bio: 'Context-aware AI Assistant with tool calling & evaluations ✨',
+      role: 'ai',
+      status: 'online',
+      lastSeen: new Date().toISOString()
+    };
+  }
+
   getAllUsers() {
     return this.users.map(({ password, ...user }) => user);
   }
 
   getUser(id) {
+    if (id === 'user-ai') return this.getAiUser();
     const user = this.users.find((u) => u.id === id);
     if (!user) return null;
     const { password, ...safeUser } = user;
@@ -862,7 +876,8 @@ class Database {
     content,
     type = 'text',
     attachments = [],
-    replyTo = null
+    replyTo = null,
+    metadata = null
   }) {
     const conv = this.conversations.find((c) => c.id === conversationId);
     if (!conv) return null;
@@ -881,7 +896,8 @@ class Database {
       readBy: [senderId],
       createdAt: nowIso,
       isEdited: false,
-      isDeleted: false
+      isDeleted: false,
+      ...(metadata ? { metadata } : {})
     };
 
     this.messages.push(newMsg);

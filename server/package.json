@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "eval:ai": "node eval/eval_ai.js",
+    "eval:ai:offline": "node eval/eval_ai.js --offline"
   },
   "dependencies": {
     "axios": "^1.20.0",

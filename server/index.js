@@ -11,6 +11,7 @@ import conversationRoutes from './routes/conversations.js';
 import messageRoutes from './routes/messages.js';
 import uploadRoutes from './routes/upload.js';
 import searchRoutes from './routes/search.js';
+import { createAiRouter } from './routes/ai.js';
 import { setupSocketHandlers } from './socket/handlers.js';
 
 dotenv.config();
@@ -59,6 +60,7 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api', messageRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/ai', createAiRouter(io));
 
 // Initialize WebSocket handlers
 setupSocketHandlers(io);

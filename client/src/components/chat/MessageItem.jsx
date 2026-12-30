@@ -19,7 +19,9 @@ import {
   Download,
   FileText,
   SmilePlus,
-  CornerDownRight
+  CornerDownRight,
+  Sparkles,
+  Wrench
 } from 'lucide-react';
 
 const QUICK_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
@@ -47,6 +49,7 @@ export const MessageItem = ({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const isMe = message.senderId === user?.id;
+  const isAI = message.senderId === 'user-ai' || message.metadata?.isAI;
   const isDeleted = message.isDeleted;
 
   const handleCopy = () => {
@@ -133,10 +136,16 @@ export const MessageItem = ({
         )}
 
         <div className="flex flex-col min-w-0">
-          {/* Sender Name in group chats for incoming */}
-          {!isMe && isGroup && (
-            <span className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 ml-2 mb-1">
-              {message.sender?.name || 'User'}
+          {/* Sender Name in group chats or for AI assistant */}
+          {!isMe && (isGroup || isAI) && (
+            <span className="inline-flex items-center space-x-1.5 text-[11px] font-semibold text-teal-600 dark:text-teal-400 ml-2 mb-1">
+              {isAI && <Sparkles className="w-3 h-3" />}
+              <span>{message.sender?.name || 'User'}</span>
+              {isAI && (
+                <span className="px-1.5 py-0.2 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 text-[9px] font-bold uppercase tracking-wider">
+                  AI
+                </span>
+              )}
             </span>
           )}
 
@@ -262,6 +271,21 @@ export const MessageItem = ({
                   <p className="leading-relaxed whitespace-pre-wrap">
                     {renderFormattedText(message.content)}
                   </p>
+                )}
+
+                {/* AI tool-call trace badges */}
+                {isAI && message.metadata?.toolTrace?.length > 0 && (
+                  <div className="mt-2 pt-1.5 border-t border-teal-200/50 dark:border-teal-800/40 flex flex-wrap gap-1">
+                    {message.metadata.toolTrace.map((t, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 text-[9px] font-mono"
+                      >
+                        <Wrench className="w-2.5 h-2.5" />
+                        <span>{t.tool}</span>
+                      </span>
+                    ))}
+                  </div>
                 )}
 
                 {/* Meta info: Time, edited tag, status ticks */}
